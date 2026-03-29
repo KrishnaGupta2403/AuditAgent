@@ -1,77 +1,216 @@
-auditpilot/
+<div align="center">
+
+# Hey 👋, I'm AuditAgent
+
+### A LangGraph-powered multi-agent system · Built for AuditPilot
+
+**_Turning Audit Tasks Into Automated Workflows._**
+
+![LangGraph](https://img.shields.io/badge/LangGraph-a371f7?style=for-the-badge&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Claude API](https://img.shields.io/badge/Claude_API-D97706?style=for-the-badge&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+
+</div>
+
+---
+
+## ⚡ Core Tech Snapshot
+
+<div align="center">
+
+| LangGraph | Python | SQLite | Claude API | FastAPI | aiosqlite |
+|:---------:|:------:|:------:|:----------:|:-------:|:---------:|
+| StateGraph | 3.11+ | Shared DB | Intent & Extraction | REST API | Async ORM |
+
+</div>
+
+---
+
+## 🚀 About This System
+
+- 🤖 Runs **four specialised LangGraph agents** (W1–W4) from a single plain-English prompt
+- 🔒 Each workflow is **fully self-contained** — state, graph, and nodes live together in one directory
+- 🧠 **W4 pattern memory** is a side-effect layer — called by error nodes, never by the orchestrator directly
+- 🗄️ All persistence goes through **`shared/db.py`** — no raw SQLite calls scattered across nodes
+- 🎯 Supports **interactive mode** (plain-English input) and **demo mode** (`--demo` flag) out of the box
+
+---
+
+## 🏗️ Architecture
+
+```
+$ python main.py
+
+main.py
+  └── orchestrator/
+        intent_classify → [clarification loop] → state_builder
+            → invoke_workflows → result_builder
+                 ├── w1/   Client Onboarding
+                 ├── w2/   Procurement → Payment
+                 ├── w3/   Meeting Intelligence
+                 └── w4/   Cross-Workflow Pattern Memory
+```
+
+---
+
+## 🔧 Workflows
+
+<table>
+<tr>
+<td width="50%">
+
+### `W1` — Client Onboarding
+Validates, deduplicates, KYC-verifies, and creates client accounts. Calls W4 on any error.
+
+**Nodes:** `validate` → `duplicate` → `kyc` → `create_account` → `error → w4`
+
+</td>
+<td width="50%">
+
+### `W2` — Procurement → Payment
+Processes purchase orders end-to-end. Retries on pattern match from W4.
+
+**Nodes:** `intake` → `validation` → `vendor_check` → `approval` → `payment` → `audit`
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### `W3` — Meeting Intelligence
+Parses meeting transcripts with LLM extraction and writes structured tasks to SQLite.
+
+**Nodes:** `intake` → `extraction` → `owner_resolution` → `task_writer`
+
+</td>
+<td width="50%">
+
+### `W4` — Pattern Memory
+Cross-workflow error intelligence. Detects patterns, decides retry/escalate, raises systemic alerts at 3+ workflows.
+
+**Functions:** `T13 detect` · `T14 decide` · `T15 alert` · `T16 update`
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📊 System Stats
+
+<div align="center">
+
+| Metric | Count |
+|---|:---:|
+| LangGraph Workflows | **4** |
+| Total Agent Nodes | **22** |
+| Python Source Files | **30+** |
+| DB Helper Functions | **7** |
+| Input Data Files | **5** |
+| W4 T-Functions | **4** |
+
+</div>
+
+---
+
+## ⚙️ Setup
+
+```bash
+# 1. Install dependencies
+pip install langgraph anthropic
+
+# 2. Set your Anthropic API key
+echo "ANTHROPIC_API_KEY=sk-..." > .env
+
+# 3. Initialise the database (run once)
+python init_db.py
+
+# 4. Run
+python main.py          # interactive mode
+python main.py --demo   # demo mode
+```
+
+---
+
+## 📌 Featured Modules
+
+<table>
+<tr>
+<td width="50%">
+
+**🗂️ `orchestrator/`**  
+Master LangGraph StateGraph. Classifies plain-English intent via the Claude API and routes to the right workflow(s) with a clarification loop.
+
+![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-a371f7?style=flat-square)
+
+</td>
+<td width="50%">
+
+**🔗 `shared/db.py`**  
+Single SQLite connection layer. All agents read/write through here — `get_connection`, `write_trace`, `read_pattern`, `write_systemic_alert`.
+
+![Python](https://img.shields.io/badge/Python-SQLite-003B57?style=flat-square)
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+**🧠 `w4/agent.py`**  
+Cross-workflow intelligence layer. Never called by the orchestrator — only triggered by individual workflow error nodes. Writes pattern memory to SQLite.
+
+![T-Functions](https://img.shields.io/badge/T13--T16-Functions-f78166?style=flat-square)
+
+</td>
+<td width="50%">
+
+**📋 `w3/nodes/extraction.py`**  
+LLM-powered meeting transcript parser. Calls the Claude API to extract structured tasks, owners, and deadlines from raw meeting text.
+
+![Claude API](https://img.shields.io/badge/Claude_API-NLP-D97706?style=flat-square)
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📁 File Tree
+
+```
+AuditAgent/
+├── main.py                  ← master entry point
+├── init_db.py               ← one-time DB init + seed
+├── visualise_graph.py       ← exports graphs/ PNGs
 │
-├── main.py                        ← master entry point, runs everything
-│
-├── auditpilot.db                  ← SQLite database (created by init_db.py)
-├── init_db.py                     ← run once to create all tables + seed data
-│
-├── shared/                        ← shared utilities used by all agents
-│   ├── __init__.py
-│   ├── db.py                      ← single SQLite connection function
-│   ├── error_map.py               ← maps all agent error strings to W4 hashes
-│   └── logger.py                  ← shared log formatter (moved from W1/utils)
-│
-├── data/                          ← all JSON input files
-│   ├── clients.json               ← W1 input
-│   ├── existing_clients.json      ← W1 duplicate check
-│   ├── existing_clients.seed.json ← W1 demo reset seed
-│   ├── purchase_orders.json       ← W2 input
-│   ├── vendors.json               ← W2 vendor lookup
-│   └── team_members.json          ← W3 owner resolution
-│
-├── w1/                            ← W1 client onboarding agent
-│   ├── __init__.py
-│   ├── graph.py                   ← LangGraph StateGraph definition
-│   ├── state.py                   ← W1 State TypedDict
-│   ├── nodes/
-│   │   ├── __init__.py
-│   │   ├── validation.py          ← T1 validate node
-│   │   ├── duplicate.py           ← T2 duplicate check node
-│   │   ├── kyc.py                 ← T3 KYC verify node
-│   │   ├── execution.py           ← T4 create account node
-│   │   └── error.py               ← error node — calls W4
-│   └── utils/
-│       ├── __init__.py
-│       └── hitl.py                ← human in the loop prompts
-│
-├── w2/                            ← W2 procurement to payment agent
-│   ├── __init__.py
-│   ├── graph.py                   ← LangGraph StateGraph definition
-│   ├── state.py                   ← W2 State TypedDict
+├── orchestrator/
+│   ├── graph.py · state.py
 │   └── nodes/
-│       ├── __init__.py
-│       ├── intake.py              ← intake node
-│       ├── validation.py          ← invoice vs PO match node
-│       ├── vendor_check.py        ← vendor lookup node
-│       ├── approval.py            ← approval node
-│       ├── payment.py             ← payment node
-│       ├── monitor.py             ← monitor node
-│       ├── orchestrator.py        ← orchestrator node — calls W4
-│       └── audit.py               ← audit node
+│       ├── intent_classify.py
+│       ├── clarification.py
+│       ├── state_builder.py
+│       ├── invoke_workflows.py
+│       └── result_builder.py
 │
-├── w3/                            ← W3 meeting to task agent
-│   ├── __init__.py
-│   ├── pipeline.py                ← main run_meeting_agent() function
-│   └── nodes/
-│       ├── __init__.py
-│       ├── intake.py              ← intake_agent()
-│       ├── extraction.py          ← extraction_agent() — calls LLM
-│       ├── owner_resolution.py    ← resolve_owner() — calls W4 on ambiguous
-│       └── task_writer.py         ← writes tasks to SQLite
+├── w1/                      ← client onboarding
+├── w2/                      ← procurement to payment
+├── w3/                      ← meeting intelligence
+├── w4/                      ← pattern memory agent
+│   └── agent.py             ← T13/T14/T15/T16
 │
-├── w4/                            ← W4 cross-workflow pattern memory agent
-│   ├── __init__.py
-│   └── agent.py                   ← all W4 functions: T13, T14, T15, T16
-│                                     run_w4(), write_trace()
+├── shared/
+│   ├── db.py · error_map.py · logger.py
 │
-└── orchestrator/                  ← master orchestrator
-    ├── __init__.py
-    ├── graph.py                   ← LangGraph StateGraph for master flow
-    ├── state.py                   ← MasterState TypedDict
-    └── nodes/
-        ├── __init__.py
-        ├── intent_classify.py     ← calls Claude API to classify task
-        ├── clarification.py       ← asks user if confidence is low
-        ├── state_builder.py       ← builds workflow initial state from params
-        ├── invoke_workflows.py    ← calls W1/W2/W3 graph or pipeline
-        └── result_builder.py      ← builds plain-English reply for frontend
+└── data/
+    └── clients.json · vendors.json · *.json
+```
+
+---
+
+<div align="center">
+
+Built with ❤️ using LangGraph + Claude API · AuditPilot Core System
+
+</div>
