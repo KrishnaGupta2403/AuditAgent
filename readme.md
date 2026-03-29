@@ -9,7 +9,7 @@
 ![LangGraph](https://img.shields.io/badge/LangGraph-a371f7?style=for-the-badge&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-![Claude API](https://img.shields.io/badge/Claude_API-D97706?style=for-the-badge&logoColor=white)
+![Open Router API](https://img.shields.io/badge/OpenRouter_API-D97706?style=for-the-badge&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 
 </div>
@@ -20,7 +20,7 @@
 
 <div align="center">
 
-| LangGraph | Python | SQLite | Claude API | FastAPI | aiosqlite |
+| LangGraph | Python | SQLite | OpenRouter API | FastAPI | aiosqlite |
 |:---------:|:------:|:------:|:----------:|:-------:|:---------:|
 | StateGraph | 3.11+ | Shared DB | Intent & Extraction | REST API | Async ORM |
 
@@ -122,7 +122,7 @@ Cross-workflow error intelligence. Detects patterns, decides retry/escalate, rai
 pip install langgraph anthropic
 
 # 2. Set your Anthropic API key
-echo "ANTHROPIC_API_KEY=sk-..." > .env
+echo "OpenRouter_API_KEY=sk-..." > .env
 
 # 3. Initialise the database (run once)
 python init_db.py
@@ -141,7 +141,7 @@ python main.py --demo   # demo mode
 <td width="50%">
 
 **🗂️ `orchestrator/`**  
-Master LangGraph StateGraph. Classifies plain-English intent via the Claude API and routes to the right workflow(s) with a clarification loop.
+Master LangGraph StateGraph. Classifies plain-English intent via the OpenRouter API and routes to the right workflow(s) with a clarification loop.
 
 ![LangGraph](https://img.shields.io/badge/LangGraph-StateGraph-a371f7?style=flat-square)
 
@@ -167,9 +167,9 @@ Cross-workflow intelligence layer. Never called by the orchestrator — only tri
 <td width="50%">
 
 **📋 `w3/nodes/extraction.py`**  
-LLM-powered meeting transcript parser. Calls the Claude API to extract structured tasks, owners, and deadlines from raw meeting text.
+LLM-powered meeting transcript parser. Calls the OpenRoter API to extract structured tasks, owners, and deadlines from raw meeting text.
 
-![Claude API](https://img.shields.io/badge/Claude_API-NLP-D97706?style=flat-square)
+![OpenRoter API](https://img.shields.io/badge/OpenRoter_API-NLP-D97706?style=flat-square)
 
 </td>
 </tr>
@@ -211,6 +211,6 @@ AuditAgent/
 
 <div align="center">
 
-Built with ❤️ using LangGraph + Claude API · AuditPilot Core System
+Built with ❤️ using LangGraph + OpenRoter API · AuditPilot Core System
 
 </div>
